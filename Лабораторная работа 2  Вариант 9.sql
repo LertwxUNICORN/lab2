@@ -1,4 +1,4 @@
-
+--Выбрать клиентов в возрасте от 18 до 30 лет,проживающих в Москве.
 SELECT *
 FROM clients
 WHERE EXTRACT(YEAR FROM AGE(CURRENT_DATE, birth_date))
@@ -6,89 +6,64 @@ BETWEEN 18 AND 30
 AND address ILIKE '%Москва%';
 
 
-
-INSERT INTO orders
-    (client_id, order_date, assembly_term, additional_info, delivery_address)
-VALUES
-    (1, '2008-03-15', 5, 'Учебный заказ', 'Москва, ул. Ленина, 10'),
-    (2, '2008-06-20', 7, 'Учебный заказ', 'Москва, ул. Мира, 15'),
-    (3, '2008-11-10', 4, 'Учебный заказ', 'Санкт-Петербург, Невский пр., 20');
-
-
-
-
+--Выбрать клиентов, сделавших заказы в 2008 году.
 SELECT DISTINCT
-    c.*
+c.*
 FROM clients c
 INNER JOIN orders o
-    ON c.client_id = o.client_id
+ON c.client_id = o.client_id
 WHERE EXTRACT(YEAR FROM o.order_date) = 2008;
 
 
 
+--Создать таблицу с данными клиентов из второго запроса, включая контактные телефоны.
 CREATE TABLE clients_2008 AS
 SELECT DISTINCT
-    c.client_id,
-    c.surname,
-    c.first_name,
-    c.patronymic,
-    c.contact_phone
+c.client_id,
+c.surname,
+c.first_name,
+c.patronymic,
+c.contact_phone
 FROM clients c
 INNER JOIN orders o
-    ON c.client_id = o.client_id
+ON c.client_id = o.client_id
 WHERE EXTRACT(YEAR FROM o.order_date) = 2008;
 
 
 
-
-SELECT *
-FROM clients_2008;
-
-
-
-
+-Добавить клиента без контактного телефона.
 INSERT INTO clients_2008
-    (client_id, surname, first_name, patronymic, contact_phone)
+(client_id, surname, first_name, patronymic, contact_phone)
 VALUES
-    (11, 'Орлова', 'Екатерина', 'Ивановна', NULL);
+(11, 'Орлова', 'Екатерина', 'Ивановна', NULL);
 
 
-
+--Заменить первую цифру 8 на 7 в номерах телефонов.
 UPDATE clients_2008
 SET contact_phone = '7' || SUBSTRING(contact_phone FROM 2)
 WHERE contact_phone LIKE '8%';
 
 
 
-
-SELECT surname, first_name, contact_phone
-FROM clients_2008;
-
-
-
-
+--Удалить клиентов, фамилии которых начинаются на буквы А, Б и В.
 DELETE FROM clients_2008
 WHERE surname ILIKE 'А%'
-   OR surname ILIKE 'Б%'
-   OR surname ILIKE 'В%';
+OR surname ILIKE 'Б%'
+OR surname ILIKE 'В%';
 
 
-SELECT *
-FROM clients_2008;
 
-
-.
-
+--Рассчитать средний срок сборки заказов для каждого клиента.
 SELECT
-    c.client_id,
-    c.surname,
-    c.first_name,
-    AVG(o.assembly_term) AS average_assembly_term
+c.client_id,
+c.surname,
+c.first_name,
+AVG(o.assembly_term) AS average_assembly_term
 FROM clients c
 INNER JOIN orders o
-    ON c.client_id = o.client_id
+ON c.client_id = o.client_id
 GROUP BY
-    c.client_id,
-    c.surname,
-    c.first_name
+c.client_id,
+c.surname,
+c.first_name
 ORDER BY c.client_id;
