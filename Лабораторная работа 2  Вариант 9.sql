@@ -17,25 +17,37 @@ WHERE EXTRACT(YEAR FROM o.order_date) = 2008;
 
 
 --Создать таблицу, содержащую данные 2 запроса с указанием контактных телефонов.
-CREATE TABLE clients_2008 AS
 SELECT DISTINCT
 c.client_id,
 c.surname,
 c.first_name,
 c.patronymic,
 c.contact_phone
+INTO clients_2008
 FROM clients c
 INNER JOIN orders o
 ON c.client_id = o.client_id
-WHERE EXTRACT(YEAR FROM o.order_date) = 2008;
+WHERE o.order_date >= '2008-01-01'
+AND o.order_date < '2009-01-01';
 
 
 
 --Добавить в созданную таблицу клиентов, у которых отсутствует контактный телефон.
 INSERT INTO clients_2008
 (client_id, surname, first_name, patronymic, contact_phone)
-VALUES
-(11, 'Орлова', 'Екатерина', 'Ивановна', NULL);
+SELECT
+c.client_id,
+c.surname,
+c.first_name,
+c.patronymic,
+c.contact_phone
+FROM clients c
+WHERE c.contact_phone IS NULL
+AND NOT EXISTS (
+SELECT 1
+FROM clients_2008 t
+WHERE t.client_id = c.client_id
+);
 
 
 --В созданной таблице для всех клиентов, у которых номер телефона начинается на 8,
